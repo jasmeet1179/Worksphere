@@ -13,7 +13,8 @@ import helmet from 'helmet';
 
 
 const app = express();
-app.use(helmet()); // sets safe HTTP headers (no sniffing, no framing, and more)
+app.set('trust proxy', 1);
+app.use(helmet()); 
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authRoutes);
