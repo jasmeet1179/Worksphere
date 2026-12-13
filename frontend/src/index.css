@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+/* Dark mode: swap the light colors for dark ones when <html class="dark"> */
+
+html.dark {
+  color-scheme: dark;
+  --color-white: #1e293b;
+  --color-slate-50: #0f172a;
+  --color-slate-100: #334155;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #94a3b8;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-indigo-50: #27295a;
+  --color-indigo-100: #353a7a;
+  --color-indigo-800: #a5b4fc;
+  --color-red-50: #3f1d27;
+  --color-red-700: #fca5a5;
+  --color-red-900: #fecaca;
+}
+/* white text on coloured buttons must stay white */
+html.dark .text-white {
+  color: #ffffff;
+}
+
+/* keyboard users always see where the focus is */
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+/* smoother hover and focus changes */
+button:not(:disabled),
+a,
+select {
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* people who asked their system for less motion get none */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* ---------- animations ---------- */
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slide-left {
+  from { transform: translateX(-100%); }
+  to   { transform: none; }
+}
+@keyframes item-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes bar-grow {
+  from { width: 0; }
+}
+@keyframes badge-pop {
+  0%   { transform: scale(0); }
+  70%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes badge-ring {
+  0%   { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.55); }
+  100% { box-shadow: 0 0 0 9px rgb(220 38 38 / 0); }
+}
+
+/* every page fades up when you open it */
+main > * {
+  animation: page-in 0.35s ease-out backwards;
+}
+
+/* cards appear one after another */
+main .rounded-xl.border {
+  animation: page-in 0.4s ease-out backwards;
+}
+main .rounded-xl.border:nth-child(2) { animation-delay: 0.06s; }
+main .rounded-xl.border:nth-child(3) { animation-delay: 0.12s; }
+main .rounded-xl.border:nth-child(4) { animation-delay: 0.18s; }
+main .rounded-xl.border:nth-child(5) { animation-delay: 0.24s; }
+main .rounded-xl.border:nth-child(n + 6) { animation-delay: 0.3s; }
+
+/* task cards lift when you point at them */
+[draggable='true'] {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+[draggable='true']:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.14);
+}
+
+/* buttons feel pressed */
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* sidebar links nudge right */
+aside a {
+  transition: transform 0.15s ease, background-color 0.15s, color 0.15s;
+}
+aside a:hover {
+  transform: translateX(3px);
+}
+
+/* dialogs: dark backdrop fades, the box pops in */
+.fixed.inset-0.z-50 {
+  animation: fade-in 0.2s ease-out;
+}
+[role='dialog'] {
+  animation: pop-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.fixed.inset-0.z-50 > aside {
+  animation: slide-left 0.25s ease-out;
+}
+
+/* toast messages slide in from the right */
+[aria-live='polite'] > [role='status'] {
+  animation: toast-in 0.3s ease-out;
+}
+
+/* bell: the red number pops and pulses twice, the dropdown drops down */
+button[aria-label^='Notifications'] > span {
+  animation: badge-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4), badge-ring 1.6s ease-out 0.4s 2;
+}
+div.absolute.right-0.top-11 {
+  animation: drop-in 0.18s ease-out;
+  transform-origin: top right;
+}
+
+/* notification rows slide in one by one */
+button.w-full.items-start {
+  animation: item-in 0.3s ease-out backwards;
+}
+button.w-full.items-start:nth-child(2) { animation-delay: 0.04s; }
+button.w-full.items-start:nth-child(3) { animation-delay: 0.08s; }
+button.w-full.items-start:nth-child(4) { animation-delay: 0.12s; }
+button.w-full.items-start:nth-child(5) { animation-delay: 0.16s; }
+button.w-full.items-start:nth-child(n + 6) { animation-delay: 0.2s; }
+
+/* progress bars grow from 0 and move smoothly when the number changes */
+.h-full[style*='width'] {
+  animation: bar-grow 0.8s ease-out backwards;
+  transition: width 0.6s ease;
+}
