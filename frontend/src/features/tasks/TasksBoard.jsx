@@ -5,6 +5,7 @@ import TaskCard from './TaskCard.jsx';
 import NewTaskForm from './NewTaskForm.jsx';
 import EditTaskForm from './EditTaskForm.jsx';
 import TaskCommentsModal from './TaskCommentsModal.jsx';
+import TaskDetailPanel from './TaskDetailPanel.jsx';
 import ConfirmDialog from '../../shared/ConfirmDialog.jsx';
 import Modal, { Field, inputCls, btnPrimary, btnGhost } from '../../shared/Modal.jsx';
 import { Skeleton } from '../../shared/Skeleton.jsx';
@@ -22,6 +23,12 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
   const [deletingTask, setDeletingTask] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [commentTask, setCommentTask] = useState(null);
+  const [detailTask, setDetailTask] = useState(null);
+
+  // filters above the columns
+  const [search, setSearch] = useState('');
+  const [who, setWho] = useState('ALL');
+  const [overdueOnly, setOverdueOnly] = useState(false);
 
   // drag and drop
   const [dragId, setDragId] = useState(null);
@@ -121,6 +128,15 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
     moveTask(task, 'BLOCKED', blockReason.trim());
   };
 
+  const today = new Date(new Date().toDateString());
+  const matches = (t) =>
+    (!search.trim() || t.title.toLowerCase().includes(search.trim().toLowerCase())) &&
+    (who === 'ALL' || (who === 'NONE' ? !t.assigneeId : String(t.assigneeId?._id) === who)) &&
+    (!overdueOnly || (t.status !== 'DONE' && t.dueDate && new Date(t.dueDate) < today));
+  // people who actually have a task here (works for members too, who cannot load the member list)
+  const people = [...new Map(tasks.filter((t) => t.assigneeId).map((t) => [String(t.assigneeId._id), t.assigneeId.name])).entries()];
+  const filtering = Boolean(search.trim()) || who !== 'ALL' || overdueOnly;
+
   return (
     <div className="mb-5">
       <div className="mb-3 flex items-center justify-between">
@@ -134,6 +150,40 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
           </button>
         )}
       </div>
+
+      {!loading && !error && tasks.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search tasks in this project"
+            aria-label="Search tasks"
+            className="h-10 min-w-48 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200"
+          />
+          <select
+            value={who}
+            onChange={(e) => setWho(e.target.value)}
+            aria-label="Filter by person"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-indigo-600"
+          >
+            <option value="ALL">Everyone</option>
+            <option value="NONE">Unassigned</option>
+            {people.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-600">
+            <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} className="size-4 accent-indigo-600" />
+            Overdue only
+          </label>
+          {filtering && (
+            <button
+              onClick={() => { setSearch(''); setWho('ALL'); setOverdueOnly(false); }}
+              className="text-sm font-semibold text-indigo-800 hover:underline"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
 
       {showForm && (
         <NewTaskForm
@@ -159,7 +209,7 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
       {!loading && !error && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           {COLUMNS.map((col) => {
-            const list = tasks.filter((t) => t.status === col.key);
+            const list = tasks.filter((t) => t.status === col.key && matches(t));
             return (
               <div
                 key={col.key}
@@ -175,13 +225,13 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
                   e.preventDefault();
                   handleDrop(col.key);
                 }}
-                className={`min-h-40 rounded-xl bg-slate-100 p-3 transition ${overCol === col.key ? 'ring-2 ring-indigo-500' : ''
+                className={`min-h-40 rounded-xl border border-slate-200 bg-slate-50 p-3 transition ${overCol === col.key ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500' : ''
                   }`}
               >
                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
                   <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
                   {col.label}
-                  <span className="text-slate-500">{list.length}</span>
+                  <span className="ml-auto rounded-full bg-white px-2 text-xs font-semibold text-slate-500">{list.length}</span>
                 </div>
                 <div className="grid gap-3">
                   {list.map((t) => (
@@ -204,6 +254,7 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
                       onEdit={setEditingTask}
                       onDelete={setDeletingTask}
                       onComments={setCommentTask}
+                      onOpen={setDetailTask}
                       onStatusChange={changeStatus}
                     />
                   ))}
@@ -241,6 +292,23 @@ export default function TasksBoard({ orgId, projectId, canManage, myId, onChange
             {blockError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">{blockError}</p>}
           </form>
         </Modal>
+      )}
+
+      {detailTask && (
+        <TaskDetailPanel
+          base={`${projectBase}/tasks`}
+          task={detailTask}
+          members={members}
+          canManage={canManage}
+          canChange={Boolean(canChange(detailTask))}
+          myId={myId}
+          onClose={() => setDetailTask(null)}
+          onSaved={async () => {
+            setDetailTask(null);
+            await load();
+            onChanged?.();
+          }}
+        />
       )}
 
       {commentTask && (

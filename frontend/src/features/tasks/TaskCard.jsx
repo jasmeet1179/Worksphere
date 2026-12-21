@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { COLUMNS, priorityStyle, dueText } from './taskUi.js';
 
-const STRIPE = { LOW: '#22c55e', MEDIUM: '#3b82f6', HIGH: '#f97316', URGENT: '#ef4444' };
-
 const initials = (name = '') =>
   name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
@@ -13,6 +11,7 @@ export default function TaskCard({
   onEdit,
   onDelete,
   onComments,
+  onOpen,
   onStatusChange,
   draggable = false,
   dragging = false,
@@ -61,9 +60,12 @@ export default function TaskCard({
       draggable={draggable}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      style={{ borderLeftColor: STRIPE[task.priority] || '#94a3b8' }}
-      className={`rounded-lg border border-l-4 border-slate-200 bg-white p-3 shadow-sm transition ${
-        draggable ? 'cursor-grab active:cursor-grabbing hover:shadow-md' : ''
+      onClick={(e) => {
+        // a click on the card itself opens the details; buttons and the dropdown keep their own job
+        if (onOpen && !e.target.closest('button, select, input, textarea, a')) onOpen(task);
+      }}
+      className={`rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition ${
+        draggable ? 'cursor-grab active:cursor-grabbing hover:shadow-md' : onOpen ? 'cursor-pointer hover:shadow-md' : ''
       } ${dragging ? 'opacity-40' : ''}`}
     >
       <div className="mb-1 text-sm font-semibold leading-snug">{task.title}</div>

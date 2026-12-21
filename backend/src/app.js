@@ -10,6 +10,7 @@ import calendarRoutes from './routes/calendar.routes.js';
 import searchRoutes from './routes/search.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import helmet from 'helmet';
+import assistantRoutes from './routes/assistant.routes.js';
 
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/organizations/:orgId/analytics', analyticsRoutes);
 app.use('/api/organizations/:orgId/calendar', calendarRoutes);
 app.use('/api/organizations/:orgId/search', searchRoutes);
 app.use('/api/organizations/:orgId/notifications', notificationRoutes);
+app.use('/api/organizations/:orgId/assistant', assistantRoutes);
 
 
 app.get('/api/health', (req, res) => {

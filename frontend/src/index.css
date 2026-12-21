@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 /* Dark mode: swap the light colors for dark ones when <html class="dark"> */
 
 html.dark {
@@ -177,4 +181,62 @@ button.w-full.items-start:nth-child(n + 6) { animation-delay: 0.2s; }
 .h-full[style*='width'] {
   animation: bar-grow 0.8s ease-out backwards;
   transition: width 0.6s ease;
+}
+/* ---------- newer additions ---------- */
+
+/* pages slide in from the right a little while they fade up */
+@keyframes page-slide {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: none; }
+}
+main > * {
+  animation: page-slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* the progress ring draws itself */
+@keyframes ring-draw {
+  from { stroke-dashoffset: var(--c); }
+  to   { stroke-dashoffset: var(--o); }
+}
+.ring-arc {
+  animation: ring-draw 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* a card you can click opens its details */
+[draggable='true'] {
+  cursor: pointer;
+}
+
+/* login hero: soft shapes drift slowly */
+@keyframes drift {
+  50% { transform: translate(18px, -22px); }
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  animation: drift 9s ease-in-out infinite;
+}
+
+/* settings tabs: the underline slides to the chosen tab */
+.tab-indicator {
+  transition: left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* clickable cards lift when you point at them */
+.lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.14);
+}
+
+/* the stacked status bar grows from the left */
+@keyframes seg-in {
+  from { transform: scaleX(0); }
+}
+.seg-bar > span {
+  transform-origin: left;
+  animation: seg-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }

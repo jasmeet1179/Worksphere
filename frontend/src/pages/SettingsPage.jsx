@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../shared/apiClient.js';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import { useToast } from '../shared/ToastContext.jsx';
@@ -346,6 +346,14 @@ const TABS = [
 
 export default function SettingsPage() {
   const [tab, setTab] = useState('profile');
+  const tabRefs = useRef({});
+  const [bar, setBar] = useState({ left: 0, width: 0 });
+
+  // slide the underline under the chosen tab
+  useLayoutEffect(() => {
+    const el = tabRefs.current[tab];
+    if (el) setBar({ left: el.offsetLeft, width: el.offsetWidth });
+  }, [tab]);
   const Current = TABS.find(([key]) => key === tab)[2];
 
   return (
@@ -355,26 +363,29 @@ export default function SettingsPage() {
         <p className="text-slate-500">Manage your account and organization</p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-[13rem_1fr]">
-        <nav
-          aria-label="Settings sections"
-          className="flex gap-1 overflow-x-auto md:grid md:content-start md:overflow-visible"
-        >
+      <div className="grid gap-5">
+        <nav aria-label="Settings sections" className="relative flex gap-1 overflow-x-auto border-b border-slate-200">
           {TABS.map(([key, label]) => (
             <button
               key={key}
+              ref={(el) => { tabRefs.current[key] = el; }}
               onClick={() => setTab(key)}
               aria-current={tab === key ? 'page' : undefined}
-              className={`shrink-0 rounded-lg px-3 py-2 text-left text-sm font-medium ${
-                tab === key ? 'bg-indigo-50 text-indigo-800' : 'text-slate-500 hover:bg-slate-50'
+              className={`shrink-0 px-4 py-2.5 text-sm font-semibold ${
+                tab === key ? 'text-indigo-800' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {label}
             </button>
           ))}
+          <i
+            className="tab-indicator absolute -bottom-px h-0.5 bg-indigo-600"
+            style={{ left: bar.left, width: bar.width }}
+            aria-hidden="true"
+          />
         </nav>
 
-        <div className="min-w-0">
+        <div key={tab} className="min-w-0 max-w-3xl">
           <Current />
         </div>
       </div>

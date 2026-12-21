@@ -8,6 +8,7 @@ import EditTaskForm from '../features/tasks/EditTaskForm.jsx';
 import ConfirmDialog from '../shared/ConfirmDialog.jsx';
 import { COLUMNS } from '../features/tasks/taskUi.js';
 import TaskCommentsModal from '../features/tasks/TaskCommentsModal.jsx';
+import TaskDetailPanel from '../features/tasks/TaskDetailPanel.jsx';
 
 export default function MyTasksPage() {
   const { user, activeOrg } = useAuth();
@@ -26,6 +27,8 @@ export default function MyTasksPage() {
   const [deletingTask, setDeletingTask] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [commentTask, setCommentTask] = useState(null);
+  const [detail, setDetail] = useState(null);        // the task whose details window is open
+  const [detailMembers, setDetailMembers] = useState([]);
 
   const load = useCallback(async () => {
     if (!orgId) {
@@ -70,6 +73,22 @@ export default function MyTasksPage() {
     } catch (e) {
       toast.error(e.message);
     }
+  };
+
+  // only managers need the people list (for "Assign to"); a member just sees the task
+  const openDetail = async (task) => {
+    let list = [];
+    if (canManageTask(task)) {
+      try {
+        const m = await api(`/organizations/${orgId}/projects/${task.projectId._id}/members`);
+        list = m.data.filter((p) => p.role !== 'ADMIN');
+      } catch (e) {
+        toast.error(e.message);
+        return;
+      }
+    }
+    setDetailMembers(list);
+    setDetail(task);
   };
 
   const deleteTask = async () => {
@@ -142,12 +161,29 @@ export default function MyTasksPage() {
               canChange
               canManage={canManageTask(t)}
               onEdit={startEdit}
+              onOpen={openDetail}
               onDelete={setDeletingTask}
               onStatusChange={changeStatus}
             />
           </div>
         ))}
       </div>
+
+      {detail && (
+        <TaskDetailPanel
+          base={`/organizations/${orgId}/projects/${detail.projectId._id}/tasks`}
+          task={detail}
+          members={detailMembers}
+          canManage={canManageTask(detail)}
+          canChange
+          myId={myId}
+          onClose={() => setDetail(null)}
+          onSaved={async () => {
+            setDetail(null);
+            await load();
+          }}
+        />
+      )}
 
       {commentTask && (
         <TaskCommentsModal

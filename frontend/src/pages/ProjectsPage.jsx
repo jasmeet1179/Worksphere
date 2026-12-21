@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import { useProjects } from '../features/projects/useProjects.js';
-import ProjectRow from '../features/projects/ProjectRow.jsx';
+import ProjectCard from '../features/projects/ProjectCard.jsx';
 import NewProjectForm from '../features/projects/NewProjectForm.jsx';
 import { Skeleton, EmptyState } from '../shared/Skeleton.jsx';
 
@@ -57,10 +57,8 @@ export default function ProjectsPage() {
       )}
 
       {items.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <ul className="grid gap-4">
-            {items.map((p) => <ProjectRow key={p._id} project={p} />)}
-          </ul>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((p, i) => <ProjectCard key={p._id} project={p} index={i} />)}
         </div>
       )}
     </div>

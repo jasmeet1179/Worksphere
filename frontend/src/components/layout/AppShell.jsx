@@ -5,6 +5,8 @@ import { NotificationsProvider } from '../../features/notifications/Notification
 import NotificationBell from '../../features/notifications/NotificationBell.jsx';
 import GlobalSearch from './GlobalSearch.jsx';
 import Logo from '../../shared/Logo.jsx';
+import AssistantPanel from '../../features/assistant/AssistantPanel.jsx';
+import { useNotifications } from '../../features/notifications/NotificationsContext.jsx';
 
 const links = [
   ['Dashboard', '/'],
@@ -26,6 +28,7 @@ function Brand() {
   );
 }
 function NavLinks({ items }) {
+  const { unreadCount } = useNotifications();
   return (
     <nav className="grid gap-1">
       {items.map(([label, to]) => (
@@ -39,7 +42,12 @@ function NavLinks({ items }) {
             }`
           }
         >
-          {label}
+          <span className="flex items-center justify-between gap-2">
+            {label}
+            {to === '/notifications' && unreadCount > 0 && (
+              <span className="rounded-full bg-red-600 px-1.5 text-[11px] font-bold leading-5 text-white">{unreadCount}</span>
+            )}
+          </span>
         </NavLink>
       ))}
     </nav>
@@ -51,6 +59,8 @@ export default function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const initials = user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  
+const [dataVersion, setDataVersion] = useState(0);
 
   // a member has no use for the Members page, so the link is hidden for them
   const visibleLinks = links.filter(([label]) => label !== 'Members' || activeOrg?.role !== 'MEMBER');
@@ -116,9 +126,10 @@ export default function AppShell() {
               </button>
             </div>
           </header>
-          <main className="p-4 sm:p-6"><Outlet /></main>
+          <main key={dataVersion} className="p-4 sm:p-6"><Outlet /></main>
         </div>
       </div>
+      <AssistantPanel onChanged={() => setDataVersion((v) => v + 1)} />
     </NotificationsProvider>
   );
 }
